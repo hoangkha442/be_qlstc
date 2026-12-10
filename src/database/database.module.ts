@@ -23,6 +23,7 @@ export class Database implements OnModuleInit {
   readonly lessons: Model<L.Lesson>;
   readonly enrollments: Model<L.Enrollment>;
   readonly lessonProgress: Model<L.LessonProgress>;
+  readonly studentNotificationReads: Model<L.StudentNotificationRead>;
   readonly lessonFileCleanup: Model<L.LessonFileCleanup>;
 
   constructor(@InjectConnection() readonly connection: Connection) {
@@ -78,6 +79,10 @@ export class Database implements OnModuleInit {
       'LessonProgress',
       L.LessonProgressSchema,
     );
+    this.studentNotificationReads = connection.model<L.StudentNotificationRead>(
+      'StudentNotificationRead',
+      L.StudentNotificationReadSchema,
+    );
   }
 
   async onModuleInit() {
@@ -100,6 +105,7 @@ export class Database implements OnModuleInit {
         this.lessonFileCleanup,
         this.enrollments,
         this.lessonProgress,
+        this.studentNotificationReads,
       ].map((model) => model.init()),
     );
   }

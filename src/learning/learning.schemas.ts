@@ -78,6 +78,11 @@ export interface LessonProgress extends BaseEntity {
   lessonId: Types.ObjectId;
   completed: boolean;
 }
+export interface StudentNotificationRead extends BaseEntity {
+  studentId: Types.ObjectId;
+  notificationId: string;
+  readAt: Date;
+}
 
 const options = { timestamps: true, versionKey: false } as const;
 const ref = (name: string) => ({
@@ -208,3 +213,16 @@ export const LessonProgressSchema = new Schema<LessonProgress>(
   { ...options, collection: 'lessonProgress' },
 );
 LessonProgressSchema.index({ studentId: 1, lessonId: 1 }, { unique: true });
+export const StudentNotificationReadSchema =
+  new Schema<StudentNotificationRead>(
+    {
+      studentId: ref('Student'),
+      notificationId: { type: String, required: true, maxlength: 100 },
+      readAt: { type: Date, required: true },
+    },
+    { ...options, collection: 'studentNotificationReads' },
+  );
+StudentNotificationReadSchema.index(
+  { studentId: 1, notificationId: 1 },
+  { unique: true },
+);

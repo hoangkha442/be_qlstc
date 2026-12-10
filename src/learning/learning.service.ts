@@ -572,7 +572,11 @@ export class LearningService {
       .lean();
     const completedIds = new Set(progress.map((p) => p.lessonId.toString()));
     const assignments = enrollment
-      ? await this.pathAssignments(lecturerId, pathId, true)
+      ? await this.academic.withStudentSubmissions(
+          await this.pathAssignments(lecturerId, pathId, true),
+          studentId,
+          lecturerId,
+        )
       : [];
     const completedLessons = lessons.filter((l) =>
       completedIds.has(l._id.toString()),
@@ -656,10 +660,11 @@ export class LearningService {
       resources: enrolled ? lesson.resources : [],
       files: enrolled ? lessonView(lesson).files : [],
       enrolled,
-      assignments: assignments.map((assignment) => ({
-        ...assignment,
-        status: assignmentStatus(assignment),
-      })),
+      assignments: await this.academic.withStudentSubmissions(
+        assignments,
+        studentId,
+        lecturerId,
+      ),
     };
   }
   async lessonFile(

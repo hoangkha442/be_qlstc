@@ -30,6 +30,10 @@ import type { Response } from 'express';
 import { SYSTEM_MAX_FILES, SYSTEM_MAX_FILE_BYTES } from '../config.js';
 import { CloudinaryService } from '../storage/cloudinary.service.js';
 import { LessonBodyInterceptor, LessonFilesService } from './lesson-files.js';
+import {
+  StudentNotificationsController,
+  StudentNotificationsService,
+} from './student-notifications.js';
 import { Throttle } from '@nestjs/throttler';
 import { LecturerGuard } from '../auth/auth.module.js';
 import type { LecturerRequest } from '../auth/auth.module.js';
@@ -322,6 +326,7 @@ export class StudentLearningController {
     LecturerLearningController,
     StudentAuthController,
     StudentLearningController,
+    StudentNotificationsController,
   ],
   providers: [
     LearningService,
@@ -329,6 +334,7 @@ export class StudentLearningController {
     CloudinaryService,
     LessonFilesService,
     LessonBodyInterceptor,
+    StudentNotificationsService,
   ],
   exports: [StudentGuard],
 })

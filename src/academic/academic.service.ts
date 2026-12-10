@@ -766,10 +766,57 @@ export class AcademicService {
       this.db.assignments.countDocuments(filter),
     ]);
     return {
-      items: items.map((a) => ({ ...a, status: assignmentStatus(a) })),
+      items: await this.withStudentSubmissions(
+        items,
+        student.id,
+        student.lecturerId,
+      ),
       total,
       page: q.page,
       limit: q.limit,
     };
+  }
+  async withStudentSubmissions<T extends Assignment>(
+    assignments: T[],
+    studentId: string,
+    lecturerId: string,
+  ) {
+    const submissions = assignments.length
+      ? await this.db.submissions
+          .find({
+            studentId,
+            lecturerId,
+            category: 'specialized',
+            latestVersion: { $gt: 0 },
+            assignmentId: {
+              $in: assignments.map((assignment) => assignment._id),
+            },
+          })
+          .select('_id assignmentId latestVersion submittedAt late')
+          .lean()
+      : [];
+    const byAssignment = new Map(
+      submissions.map((submission) => [
+        submission.assignmentId.toString(),
+        submission,
+      ]),
+    );
+    const now = new Date();
+    return assignments.map((assignment) => {
+      const submission = byAssignment.get(assignment._id.toString());
+      return {
+        ...assignment,
+        status: assignmentStatus(assignment, now),
+        serverTime: now.toISOString(),
+        submission: submission
+          ? {
+              id: submission._id,
+              version: submission.latestVersion,
+              submittedAt: submission.submittedAt,
+              late: submission.late,
+            }
+          : null,
+      };
+    });
   }
 }

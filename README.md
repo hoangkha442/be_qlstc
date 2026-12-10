@@ -252,6 +252,20 @@ Sinh viên đăng nhập được xem đề cương và nội dung/video bài `i
 
 Danh sách hỗ trợ `page`, `limit` tối đa 100, `search`; bộ lọc cụ thể xem Swagger. Lưu trữ dùng body `archived` boolean, công bố dùng `published` boolean. Không chuyển chương/bài sang lộ trình khác để giữ liên kết tiến độ.
 
+### Thông báo học tập sinh viên
+
+- `GET /api/student/notifications?page=1&limit=20`: danh sách có phân trang (limit tối đa 50), `unreadCount` và `overdueCount` trên toàn bộ danh sách hiện có.
+- `POST /api/student/notifications/read`, body `{ "ids": ["..."] }`: đánh dấu tối đa 50 thông báo đã đọc. ID phải đúng định dạng và đang hiển thị cho tài khoản; ID của bài tập không có quyền truy cập không được ghi.
+- `POST /api/student/notifications/read-all`: đánh dấu tất cả thông báo hiện có đã đọc.
+
+Các API dùng StudentGuard, yêu cầu tài khoản đang hoạt động và đã đổi mật khẩu. Chỉ lấy bài tập Chuyên ngành chưa lưu trữ thuộc lộ trình đã ghi danh đang hoạt động, lộ trình/chương/bài liên quan đều công bố và chưa lưu trữ. Kiểm tra đúng quan hệ lộ trình/chương/bài, không chỉ kiểm tra ID tồn tại.
+
+Thông báo được tính từ bài tập hiện có khi truy vấn, không cần cron hoặc gửi email. Mỗi bài có thông báo `assignment:<id>`; bài qua `dueAt` và chưa có bài nộp hoàn tất (`latestVersion > 0`) có thêm `overdue:<id>:<deadline-ms>`. Nộp lại không tạo thêm thông báo bài mới. Khi đã nộp, gia hạn hoặc mất quyền học thì cảnh báo quá hạn tương ứng không còn xuất hiện. Deadline mới có khóa cảnh báo riêng. Bài tập đã có trước khi triển khai hoặc trước khi ghi danh vẫn có trong danh sách khi sinh viên được phép mở.
+
+Collection `studentNotificationReads` lưu `(studentId, notificationId, readAt)` với index duy nhất theo sinh viên và ID thông báo. Trạng thái đọc độc lập giữa các sinh viên và giữ qua đăng nhập/khởi động lại server. Đánh dấu đọc không làm thay đổi bài nộp, điểm hoặc quyền học. Không cần biến môi trường mới; schema/index khởi tạo cùng hệ thống hiện có.
+
+Các bài tập trong API lộ trình/bài học/danh sách bài tập của sinh viên có thêm `submission` (null hoặc metadata gồm ID, phiên bản, thời điểm và trễ hạn), lấy đúng tài khoản và bài nộp Chuyên ngành hoàn tất. Không trả file lưu trữ hay mã bí mật. Client dùng metadata để hiện số bài chưa nộp/quá hạn mà không mở từng chương.
+
 ### Bài tập mã nguồn
 
 | Thao tác                        | API                                                                        |
